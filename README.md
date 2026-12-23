@@ -52,6 +52,10 @@ curl -LsS https://arch.hoangvangioi.com | bash
 
 > **Note:** This method requires `curl`. Install it with `sudo pacman -S curl`.
 
+The installer opens an interactive [gum](https://github.com/charmbracelet/gum)
+checklist (auto-installed if missing): press **x** to toggle options,
+**Ctrl+A** to select all, and **Enter** to install.
+
 ---
 
 ## Contributing

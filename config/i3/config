@@ -231,13 +231,13 @@ for_window [class="Lxappearance"] floating enable
 for_window [class="Arandr"] floating enable
 for_window [class="feh"] floating enable
 
-# Firefox Picture-in-Picture → floating + sticky.
+# LibreWolf Picture-in-Picture → floating + sticky.
 for_window [title="Picture-in-Picture"] floating enable
 for_window [title="Picture-in-Picture"] sticky enable
 for_window [title="Picture-in-Picture"] resize set 640 360
 
-# Launch Firefox on workspace 5.
-bindsym $mod+b workspace number $ws5; exec --no-startup-id firefox
+# Launch LibreWolf on workspace 5.
+bindsym $mod+b workspace number $ws5; exec --no-startup-id librewolf
 
 # Use Mouse+$mod to drag/resize floating windows.
 floating_modifier $mod

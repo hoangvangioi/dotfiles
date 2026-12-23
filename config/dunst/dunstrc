@@ -6,6 +6,7 @@
     progress_bar = false
     vertical_alignment = center
     font = JetBrainsMono Nerd Font 10
+    format = "<b>%s</b>\n%b"
 
     width = (110, 300)
     height = (0, 100)
@@ -41,8 +42,11 @@
     show_indicators = yes
     idle_threshold = 120
     show_age_threshold = 60
-    dmenu = /usr/bin/rofi -p dunst:
-    browser = /usr/bin/firefox --new-tab
+    dmenu = /usr/bin/rofi -dmenu -p "dunst:"
+    browser = /usr/bin/librewolf --new-tab
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = context
+    mouse_right_click = close_all
 
 [experimental]
     per_monitor_dpi = false

@@ -16,4 +16,4 @@ export GLFW_IM_MODULE=ibus
 export TERMINAL="alacritty"
 export EDITOR="nvim"
 export VISUAL="nvim"
-export BROWSER="firefox"
+export BROWSER="librewolf"
