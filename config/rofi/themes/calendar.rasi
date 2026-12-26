@@ -1,5 +1,6 @@
 @import "font.rasi"
 @import "colors.rasi"
+@import "radius.rasi"
 
 configuration {
     show-icons:                     false;
@@ -17,9 +18,8 @@ window {
     transparency:                   "real";
     background-color:               @background;
     text-color:                     @foreground;
-	border:							1px;
-    border-radius:                  0px;
-    border-color:					@selected;
+    border:                         1px solid;
+    border-color:                   @selected;
     width:                          420px;
     location:                       center;
     anchor:                         center;
@@ -48,8 +48,7 @@ inputbar {
     background-color:               @background;
     text-color:                     @foreground;
     expand:                         false;
-    border:                  		0px 0px 1px 0px;
-    border-radius:                  0px;
+    border: 0px;
     border-color:                  	@selected;
     margin:                         0px 0px 0px 0px;
     padding:                        0px 0px 0px 0px;
@@ -97,7 +96,6 @@ element {
     text-color:                     @foreground;
     orientation:                    horizontal;
 	border:							0px;
-    border-radius:                  0px;
     border-color:					@selected;
     padding:                        5px 5px 5px 5px;
 }
@@ -119,7 +117,6 @@ element selected {
     background-color:               @selected;
     text-color:                     @background;
     border:                  		0px;
-    border-radius:                  0px;
     border-color:                  	@selected;
 }
 
@@ -127,7 +124,7 @@ element.active,
 element.selected.urgent {
     background-color: @selector;
     text-color: @background;
-    border-color: @selector;
+    border-color: @selected;
 }
 
 element.selected.urgent {

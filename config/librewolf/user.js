@@ -7,15 +7,20 @@ user_pref("browser.tabs.warnOnClose", true);
 // Always hide the bookmarks toolbar
 user_pref("browser.toolbars.bookmarks.visibility", "never");
 
-// Set Firefox Dark Theme
-
-// Seting dark mode automatically (not as good as doing it manually)
+// Set Dark Theme & System Color Scheme
 user_pref("ui.systemUsesDarkTheme", 1);
 user_pref("browser.in-content.dark-mode", true);
 user_pref("widget.disable-dark-scrollbar", false);
 user_pref("devtools.theme", "dark");
 user_pref("browser.theme.content-theme", 0);
 user_pref("browser.theme.toolbar-theme", 0);
+
+// Allow prefers-color-scheme to follow system/dark instead of forced light by fingerprinting protection
+// 0 = Dark, 1 = Light, 2 = System
+user_pref("layout.css.prefers-color-scheme.content-override", 2);
+user_pref("privacy.resistFingerprinting", false);
+user_pref("privacy.fingerprintingProtection", true);
+user_pref("privacy.fingerprintingProtection.overrides", "+AllTargets,-CSSPrefersColorScheme");
 
 // Vertical Tabs & Sidebar
 user_pref("sidebar.revamp", true);

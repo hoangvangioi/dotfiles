@@ -5,7 +5,7 @@ DIR="$HOME/.config/rofi/themes"
 # Function to send playerctl commands to Spotify
 player_action() {
     # shellcheck disable=SC2086
-    playerctl --player=spotify $1
+    playerctl --player=spotify $1 2>/dev/null
 }
 
 # Get the status of the player
@@ -13,12 +13,12 @@ STATUS=$(player_action status)
 
 # Retrieve metadata
 getmeta() {
-    playerctl --player=spotify metadata --format "{{ $1 }}"
+    playerctl --player=spotify metadata --format "{{ $1 }}" 2>/dev/null
 }
 
 # Retrieve track duration
 getduration() {
-    playerctl metadata --format "{{ duration($1) }}"
+    playerctl --player=spotify metadata --format "{{ duration($1) }}" 2>/dev/null
 }
 
 # Format track information
@@ -27,8 +27,9 @@ TITLE=$(getmeta title)
 ALBUM=$(getmeta album)
 LENGTH=$(getduration mpris:length)
 POSITION=$(getduration position)
-FORMAT="$ARTIST - $ALBUM"
 DURATION="$POSITION/$LENGTH"
+INFO="$ARTIST - $TITLE  ·  $ALBUM  ·  $DURATION"
+[[ "$INFO" == " -   ·    ·  /" ]] && INFO="Spotify"
 
 # Define icons for player controls
 if [[ $STATUS == "Playing" ]]; then
@@ -77,12 +78,8 @@ fi
 rofi_display() {
     # shellcheck disable=SC2086
     printf "%b" "$ICON_FORMAT" | rofi -dmenu \
-        -p "$FORMAT" \
-        -theme-str "entry { enabled: false;}" \
-        -theme-str "textbox-prompt-colon { str: \"$1\";}" \
-        -theme-str "textbox-prompt-colon { background-color: $2;}" \
-        -mesg "$TITLE :: $DURATION" \
-        ${active} ${urgent} \
+        -mesg "$INFO" \
+        ${active:-} ${urgent:-} \
         -theme "$DIR/spotify.rasi"
 }
 
@@ -94,21 +91,15 @@ NO_PLAYER_RUNNING_FORMAT="$ICON_YES\n$ICON_NO"
 # Confirmation dialog when no player is running
 confirm_cmd() {
     printf "%b" "$NO_PLAYER_RUNNING_FORMAT" | rofi -dmenu \
-        -p 'Confirmation' \
-        -theme-str 'textbox-prompt-colon { str: " ";}' \
         -theme-str "listview {columns: 2; lines: 1;}" \
-        -theme-str "window {width: 500px; location: center; anchor: center;}" \
         -mesg 'Spotify is currently not running. Would you like to open Spotify?' \
         -theme "$DIR/spotify.rasi"
 }
 
 # Display appropriate menu based on player status
 case $STATUS in
-    Playing)
-        OUTPUT=$(rofi_display "󰎈" "@magenta")
-        ;;
-    Paused)
-        OUTPUT=$(rofi_display "󰎊" "@orange")
+    Playing|Paused)
+        OUTPUT=$(rofi_display)
         ;;
     *)
         OUTPUT=$(confirm_cmd)
@@ -152,10 +143,12 @@ case $OUTPUT in
         spotify
         ;;
     "$ICON_NO")
-        echo "Script exited"
-        exit
+        exit 0
+        ;;
+    "")
+        exit 0
         ;;
     *)
-        echo "Unexpected input"
+        echo "Unexpected input" >&2
         ;;
 esac

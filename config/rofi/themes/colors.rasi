@@ -1,15 +1,21 @@
 * {
-    foreground:         #f8f8f2;
-    background:         #21242B;
-    selector:           #7B65A3;
-    selected:           #8be9fd;
-    off:                #2D313D;
-    black:              #282a36;
-    white:              #f8f8f2;
-    red:                #ff5555;
-    green:              #50fa7b;
-    yellow:             #f1fa8c;
-    blue:               #bd93f9;
-    orange:             #ffb86c;
-    magenta:            #ff79c6;
+    /* Dracula palette shared by all rofi themes */
+    background:         #1E1F29FF;
+    background-alt:     #282A36FF;
+    foreground:         #F8F8F2FF;
+    selected:           #BD93F9FF;
+    active:             #50FA7BFF;
+    urgent:             #FF5555FF;
+    selector:           #7B65A3FF;
+
+    /* Aliases kept for themes using the earlier token names */
+    off:                #2D313DFF;
+    black:              #282A36FF;
+    white:              #F8F8F2FF;
+    red:                #FF5555FF;
+    green:              #50FA7BFF;
+    yellow:             #F1FA8CFF;
+    blue:               #BD93F9FF;
+    orange:             #FFB86CFF;
+    magenta:            #FF79C6FF;
 }

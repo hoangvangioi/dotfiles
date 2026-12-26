@@ -50,7 +50,7 @@ calendar_menu() {
     active=""
     selected_row=""
 
-    if [[ "$(echo "$current_month" | bc) $current_year" == "$(echo "$month" | bc) $year" ]]; then
+    if (( 10#$current_month == 10#$month && 10#$current_year == 10#$year )); then
         # shellcheck disable=SC2004
         # shellcheck disable=SC2086
         current_day_index=$(($(find_day_index "$month_page" $current_day) + $calendar_body_column))

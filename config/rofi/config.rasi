@@ -51,11 +51,6 @@ configuration {
 	window-format: "{w} - {c} - {t:0}";
 	window-thumbnail: false;
 
-	/*---------- Combi settings ----------*/
-/*	combi-modi: "window,run";*/
-/*	combi-hide-mode-prefix: false;*/
-/*	combi-display-format: "{mode} {text}";*/
-
 	/*---------- History and Sorting ----------*/
 	disable-history: false;
 	sorting-method: "normal";
@@ -77,12 +72,9 @@ configuration {
 	sort: false;
 	threads: 0;
 	click-to-exit: true;
-/*	ignored-prefixes: "";*/
-/*	pid: "/run/user/1000/rofi.pid";*/
 
 	/*---------- File browser settings ----------*/
     filebrowser {
-	/*	  directory: "/home";*/
 		directories-first: true;
 		sorting-method:    "name";
     }

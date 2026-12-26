@@ -1,5 +1,6 @@
 @import "font.rasi"
 @import "colors.rasi"
+@import "radius.rasi"
 
 configuration {
     location: 						0;
@@ -7,7 +8,6 @@ configuration {
     show-icons:                     true;
     icon-theme:						"Papirus";
     sidebar-mode: 					true;
-    scroll-method: 					1;
     window-format: 					"[{w}] ··· {c} ···  {t}";
     click-to-exit: 					true;
     combi-hide-mode-prefix: 		false;
@@ -24,9 +24,8 @@ configuration {
 }
 
 window {
-    border: 						1px;
-    border-color: 					@selector;
-    border-radius: 					0px;
+    border:                         1px solid;
+    border-color:                   @selected;
     width: 							500px;
     padding:                        10px;
     height: 						0px;
@@ -34,8 +33,7 @@ window {
 
 prompt {
     spacing: 						1;
-    border-radius: 					3px;
-    border: 						2;
+    border: 0px;
     background-color:             	@selector;
     text-color: 					@background;
     padding:    					6px 16px 6px 10px;
@@ -44,7 +42,6 @@ prompt {
 
 textbox-prompt-colon {
     expand: 						false;
-    border-radius: 					0px;
     str: 							"";
     padding:    					6px 4px 6px 4px;
     text-color: 					@foreground;
@@ -52,7 +49,6 @@ textbox-prompt-colon {
 
 entry {
     spacing:    					10;
-    border-radius: 					0px;
     expand:                         true;
     horizontal-align:               0.01;
     vertical-align:                 0.5;
@@ -60,9 +56,8 @@ entry {
     placeholder-color:              @foreground;
     placeholder:                    "Search...";
     padding:    					6px 2px 6px 2px;
-    border: 						0px 0px 1px 0px;
-    border-color: 					@foreground;
-    border-radius: 					0px;
+    border: 0px;
+    border-color:                   @selected;
     font:                           "JetBrainsMono NL Nerd Font 10";
 }
 
@@ -73,17 +68,15 @@ case-indicator {
 
 inputbar {
     spacing:    					0px;
-    border-radius: 					0px;
     text-color: 					@foreground;
     border: 						0px;
-    border-color: 					@selector;
+    border-color:                   @selected;
     children: 						[ prompt,textbox-prompt-colon,entry ];
 }
 
 mainbox {
     border: 						0px;
-    border-radius: 					10px;
-    border-color: 					@selector;
+    border-color:                   @selected;
     spacing: 						6px;
     padding: 						10px;
 }
@@ -93,8 +86,7 @@ listview {
     columns:						1;
     fixed-height: 					0;
     border: 						0px;
-    border-radius: 					0px;
-    border-color: 					@foreground;
+    border-color:                   @selected;
     spacing: 						5px;
     scrollbar: 						false;
     padding: 						4px 4px 4px;
@@ -102,14 +94,12 @@ listview {
 
 element-text {
     padding: 						6px 0px 4px;
-    border-radius: 					0px;
     background-color:               inherit;
     text-color:                     inherit;
     font:                           "JetBrainsMono NL Nerd Font 10";
 }
 element-icon {
     padding: 						0px 10px 0px;
-    border-radius: 					0px;
     size:                           24px;
     background-color:               inherit;
     text-color:                     inherit;
@@ -118,7 +108,6 @@ element-icon {
 
 element {
     border: 						0px;
-    border-radius: 					10px;
     padding: 						7px;
 }
 element normal.normal {
@@ -137,7 +126,7 @@ element selected.normal {
     background-color: 				@selector;
     text-color:       				@background;
     border: 						0px;
-    border-color: 					@selector;
+    border-color:                   @selected;
 }
 element selected.urgent {
     background-color: 				@background;
@@ -162,8 +151,7 @@ element alternate.active {
 
 sidebar {
     border:       					0px;
-    border-color: 					@selector;
-    border-radius: 					0px;
+    border-color:                   @selected;
 }
 
 button {
@@ -174,7 +162,6 @@ button {
     font:                           "JetBrainsMono NL Nerd Font 13";
     text-color: 					@foreground;
     border: 						0px;
-    border-radius: 					0px;
     border-color: 					@selected;
 }
 
@@ -182,8 +169,7 @@ button selected {
     background-color:             	@selector;
     text-color: 					@background;
     border: 						0px;
-    border-radius: 					10px;
-    border-color: 					@selector;
+    border-color:                   @selected;
 }
 
 scrollbar {
@@ -196,7 +182,7 @@ scrollbar {
 
 message {
     border: 						0px;
-    border-color: 					@selector;
+    border-color:                   @selected;
     padding: 						1px;
 }
 

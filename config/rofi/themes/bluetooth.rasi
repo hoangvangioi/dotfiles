@@ -1,5 +1,6 @@
 @import "font.rasi"
 @import "colors.rasi"
+@import "radius.rasi"
 
 configuration {
     show-icons:                     false;
@@ -13,9 +14,8 @@ window {
     transparency:                   "real";
     background-color:               @background;
     text-color:                     @foreground;
-    border:                  		1px;
-    border-color:                  	@selector;
-    border-radius:                  0px;
+    border:                         1px solid;
+    border-color:                   @selected;
     width:                          500px;
     location:                       center;
     anchor:                         center;
@@ -29,15 +29,13 @@ prompt {
     padding:    					6px 0px 6px 0px;
 	background-color: 				@background;
 	text-color: 					@foreground;
-    border:                  		0px 0px 1px 0px;
-    border-color:                  	@selector;
-    border-radius:                  0px;
+    border: 0px;
+    border-color:                   @selected;
 }
 
 textbox-prompt-colon {
 	expand: 						false;
 	str: 							"";
-    border-radius:                  0px;
     background-color:               @foreground;
     text-color:                     @background;
     padding:    					6px 10px 6px 10px;
@@ -47,9 +45,8 @@ textbox-prompt-colon {
 entry {
     background-color:               @background;
     text-color:                     @foreground;
-    border:                  		0px 0px 1px 0px;
-    border-radius:                  0px;
-    border-color:                  	@selector;
+    border: 0px;
+    border-color:                   @selected;
     placeholder-color:              @foreground;
     placeholder:                    "Find...";
     expand:                         true;
@@ -97,7 +94,6 @@ element {
     background-color:               @background;
     text-color:                     @foreground;
     orientation:                    horizontal;
-    border-radius:                  0px;
     padding:                        5px;
 }
 
@@ -123,8 +119,7 @@ element selected {
     background-color:               @selector;
     text-color:                     @background;
     border:                  		0px;
-    border-radius:                  0px;
-    border-color:                  	@selector;
+    border-color:                   @selected;
 }
 
 element.active,

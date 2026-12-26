@@ -1,21 +1,10 @@
+@import "font.rasi"
+@import "colors.rasi"
+@import "radius.rasi"
+
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 false;
-}
-
-/*****----- Colors -----*****/
-* {
-    background:     #1E1F29FF;
-    background-alt: #282A36FF;
-    foreground:     #FFFFFFFF;
-    selected:       #BD93F9FF;
-    active:         #50FA7BFF;
-    urgent:         #FF5555FF;
-}
-
-/*****----- Fonts -----*****/
-* {
-    font: "JetBrains Mono Nerd Font 10";
 }
 
 /*****----- Main Window -----*****/
@@ -33,8 +22,7 @@ window {
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
-    border:                      0px solid;
-    border-radius:               4px;
+    border:                      1px solid;
     border-color:                @selected;
     cursor:                      "default";
     background-color:            @background;
@@ -47,7 +35,6 @@ mainbox {
     margin:                      0px;
     padding:                     20px;
     border:                      0px solid;
-    border-radius:               0px;
     border-color:                @selected;
     background-color:            transparent;
     children:                    [ "inputbar", "message", "listview" ];
@@ -60,7 +47,6 @@ inputbar {
     margin:                      0px;
     padding:                     0px;
     border:                      0px;
-    border-radius:               0px;
     border-color:                @selected;
     background-color:            transparent;
     text-color:                  @foreground;
@@ -76,14 +62,12 @@ textbox-prompt-colon {
     expand:                      false;
     str:                         "";
     padding:                     10px 13px 10px 10px;
-    border-radius:               4px;
     background-color:            @urgent;
     text-color:                  @background;
 }
 prompt {
     enabled:                     true;
     padding:                     10px;
-    border-radius:               4px;
     background-color:            @active;
     text-color:                  @background;
 }
@@ -94,7 +78,6 @@ message {
     margin:                      0px;
     padding:                     10px;
     border:                      0px solid;
-    border-radius:               4px;
     border-color:                @selected;
     background-color:            @background-alt;
     text-color:                  @foreground;
@@ -111,7 +94,6 @@ textbox {
 error-message {
     padding:                     10px;
     border:                      0px solid;
-    border-radius:               0px;
     border-color:                @selected;
     background-color:            @background;
     text-color:                  @foreground;
@@ -134,7 +116,6 @@ listview {
     margin:                      0px;
     padding:                     0px;
     border:                      0px solid;
-    border-radius:               0px;
     border-color:                @selected;
     background-color:            transparent;
     text-color:                  @foreground;
@@ -148,7 +129,6 @@ element {
     margin:                      0px;
     padding:                     10px;
     border:                      0px solid;
-    border-radius:               4px;
     border-color:                @selected;
     background-color:            @background-alt;
     text-color:                  @foreground;
@@ -163,7 +143,6 @@ element-text {
 }
 element selected.normal {
     border:                      0px 2px 0px 2px;
-    border-radius:               4px;
     background-color:            var(selected);
     text-color:                  var(background);
 }

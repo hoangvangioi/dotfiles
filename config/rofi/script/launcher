@@ -1,13 +1,8 @@
 #!/bin/sh
-
-DIR="$HOME/.config/"
+# Application launcher (used by i3 $mod+d)
 
 rofi \
 	-show drun \
-	-modi run,drun,ssh,window \
-	-scroll-method 0 \
-	-drun-display-format "{name}" \
 	-terminal alacritty \
-	-kb-cancel Escape\
-	-theme "$DIR"/rofi/themes/launcher.rasi \
-	-config "$DIR"/rofi/config.rasi &
+	-modi run,drun,ssh,window \
+	-theme "$HOME/.config/rofi/themes/launcher.rasi" &

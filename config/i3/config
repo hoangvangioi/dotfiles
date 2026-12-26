@@ -53,17 +53,21 @@ exec --no-startup-id autotiling
 # Terminal.
 bindsym $mod+Return exec --no-startup-id alacritty
 
+# Browser (LibreWolf on workspace 1).
+bindsym $mod+b workspace number $ws1; exec --no-startup-id librewolf
+
 # Kill focused window.
 bindsym $mod+Shift+q kill
 
 # Rofi launchers.
-bindsym $mod+d exec --no-startup-id "rofi -show drun -modi run,drun,ssh,window -scroll-method 0 -terminal alacritty -kb-cancel Escape -theme ~/.config/rofi/themes/launcher.rasi -config ~/.config/rofi/config.rasi"
+bindsym $mod+d exec --no-startup-id "~/.config/rofi/script/launcher"
 bindsym $mod+x exec --no-startup-id "~/.config/rofi/script/powermenu"
 bindsym $mod+c exec --no-startup-id "~/.config/rofi/script/recorder"
 bindsym $mod+z exec --no-startup-id "~/.config/rofi/script/bluetooth"
 bindsym $mod+p exec --no-startup-id "~/.config/rofi/script/calendar"
 bindsym $mod+o exec --no-startup-id "~/.config/rofi/script/web-search"
-bindsym $mod+i exec --no-startup-id "~/.config/rofi/script/spotify"
+bindsym $mod+m exec --no-startup-id "~/.config/rofi/script/spotify"
+bindsym $mod+Shift+v exec --no-startup-id "~/.config/rofi/script/clipboard"
 
 # Toggle polybar visibility.
 bindsym $mod+t exec --no-startup-id polybar-msg cmd toggle
@@ -236,8 +240,8 @@ for_window [title="Picture-in-Picture"] floating enable
 for_window [title="Picture-in-Picture"] sticky enable
 for_window [title="Picture-in-Picture"] resize set 640 360
 
-# Launch LibreWolf on workspace 5.
-bindsym $mod+b workspace number $ws5; exec --no-startup-id librewolf
+# Always place LibreWolf on workspace 1.
+for_window [class="(?i)librewolf"] move container to workspace number $ws1
 
 # Use Mouse+$mod to drag/resize floating windows.
 floating_modifier $mod

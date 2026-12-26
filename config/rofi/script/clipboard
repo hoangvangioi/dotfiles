@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# clipboard - X11 clipboard history manager with rofi integration.
+# Dependencies: bash, xclip, jq, rofi, coreutils (md5sum), procps (pgrep), util-linux (setsid).
+#
+# Usage:
+#   clipboard                  # open the rofi menu (no arguments)
+#   clipboard menu             # explicit alias for opening the rofi menu
+#   clipboard daemon           # poll selections and record history (auto-started)
+#   clipboard print            # list history entries (rofi/dmenu/fzf)
+#   clipboard print "<entry>"  # restore an entry to the clipboard
+#   clipboard clear            # clear history
+#   clipboard help             # show this message
+
+set -u
+
+# --------------------------------------------------------------------------- #
+# Configuration - edit directly here
+# --------------------------------------------------------------------------- #
+HISTORY_FILE="$HOME/.cache/clipboard/history.json"
+IMAGE_CACHE_DIR="$HOME/.cache/clipboard/images"
+MAX_HISTORY_LENGTH=50
+MAX_SELECTION_SIZE_BYTES=0          # 0 = unlimited; ignore selections >= this size
+TRIM_SPACE=true                     # strip leading/trailing whitespace from text
+USE_PRIMARY=false                   # also watch the PRIMARY selection
+ENABLE_IMAGE=true                   # record image/png, image/jpeg, image/bmp
+POLL_INTERVAL=0.5                   # seconds between polls
+ROFI_THEME="$HOME/.config/rofi/themes/clipboard.rasi"
+STATIC_HISTORY=()                   # e.g. STATIC_HISTORY=("¯\\_(ツ)_/¯" "me@example.com")
+# --------------------------------------------------------------------------- #
+
+umask 077
+
+# Allow ~/... in the paths above
+HISTORY_FILE="${HISTORY_FILE/#\~/$HOME}"
+IMAGE_CACHE_DIR="${IMAGE_CACHE_DIR/#\~/$HOME}"
+ROFI_THEME="${ROFI_THEME/#\~/$HOME}"
+
+SELF="$(realpath "$0")"
+WORK="$(mktemp -d)"
+cleanup() { rm -rf "$WORK"; }
+trap cleanup EXIT
+
+die() { printf '%s\n' "$*" >&2; exit 1; }
+md5_upper() { md5sum "$1" | cut -d' ' -f1 | tr 'a-f' 'A-F'; }
+
+ensure_daemon() {
+    pgrep -f "^bash $SELF daemon$" >/dev/null 2>&1 && return 0
+    setsid -f "$SELF" daemon >/dev/null 2>&1 </dev/null
+}
+
+init_history() {
+    mkdir -p "$(dirname "$HISTORY_FILE")" "$IMAGE_CACHE_DIR"
+    if [[ ! -f "$HISTORY_FILE" ]] || ! jq -e 'type == "array"' "$HISTORY_FILE" >/dev/null 2>&1; then
+        printf '[]\n' > "$HISTORY_FILE"
+    fi
+}
+
+# Read one selection into $WORK/content and set SEL_TYPE and SEL_SIZE
+SEL_TYPE=""
+SEL_SIZE=0
+fetch_selection() {
+    local sel="$1" targets="" mime ext
+    SEL_TYPE=""
+    SEL_SIZE=0
+    : > "$WORK/content"
+
+    if [[ "$ENABLE_IMAGE" == true ]]; then
+        targets="$(xclip -o -selection "$sel" -t TARGETS 2>/dev/null)" || return 0
+    fi
+
+    for mime in image/png image/jpeg image/bmp UTF8_STRING TEXT; do
+        if [[ "$mime" == image/* ]]; then
+            [[ "$ENABLE_IMAGE" == true ]] || continue
+            [[ "$targets" == *"$mime"* ]] || continue
+            ext="${mime#image/}"
+        else
+            ext="utf8"
+        fi
+        if xclip -o -selection "$sel" -t "$mime" > "$WORK/content" 2>/dev/null; then
+            SEL_TYPE="$ext"
+            SEL_SIZE="$(wc -c < "$WORK/content")"
+            return 0
+        fi
+    done
+}
+
+trim_file() {
+    local src="$1" dst="$2" text
+    IFS= read -r -d '' text < "$src" || true
+    shopt -s extglob
+    text="${text#"${text%%[![:space:]]*}"}"
+    text="${text%"${text##*[![:space:]]}"}"
+    shopt -u extglob
+    printf '%s' "$text" > "$dst"
+}
+
+append_entry() {
+    local digest entry_json
+    if [[ "$SEL_TYPE" == utf8 ]]; then
+        if [[ "$TRIM_SPACE" == true ]]; then
+            trim_file "$WORK/content" "$WORK/text"
+        else
+            cp "$WORK/content" "$WORK/text"
+        fi
+        digest="$(md5_upper "$WORK/text")"
+        entry_json="$(jq -Rs --arg hash "$digest" \
+            '{type:"utf8", hash:$hash, text:.}' "$WORK/text")"
+    else
+        digest="$(md5_upper "$WORK/content")"
+        if [[ ! -f "$IMAGE_CACHE_DIR/$digest.$SEL_TYPE" ]]; then
+            cp "$WORK/content" "$IMAGE_CACHE_DIR/$digest.$SEL_TYPE"
+        fi
+        entry_json="$(jq -nc --arg hash "$digest" --arg type "$SEL_TYPE" \
+            '{type:$type, hash:$hash}')"
+    fi
+
+    jq --argjson e "$entry_json" --argjson max "$MAX_HISTORY_LENGTH" \
+        '[ $e ] + ( map(select(.hash != $e.hash)) | .[0:$max] )' \
+        "$HISTORY_FILE" > "$WORK/history.new"
+
+    if ! cmp -s "$HISTORY_FILE" "$WORK/history.new"; then
+        mv "$WORK/history.new" "$HISTORY_FILE"
+        # Remove cached images no longer referenced by any history entry
+        jq -r '.[] | select(.type != "utf8") | .hash + "." + .type' "$HISTORY_FILE" > "$WORK/keep"
+        local f
+        for f in "$IMAGE_CACHE_DIR"/*; do
+            [[ -f "$f" ]] || continue
+            case "${f##*/}" in
+                *.png|*.jpeg|*.bmp)
+                    grep -qxF "${f##*/}" "$WORK/keep" || rm -f "$f" ;;
+            esac
+        done
+    fi
+}
+
+cmd_daemon() {
+    command -v xclip >/dev/null || die "xclip is required"
+    command -v jq >/dev/null || die "jq is required"
+    init_history
+    printf 'clipboard daemon started\n' >&2
+
+    local sources=(CLIPBOARD)
+    [[ "$USE_PRIMARY" == true ]] && sources+=(PRIMARY)
+    local -A last=()
+    local sel key digest
+
+    while true; do
+        for sel in "${sources[@]}"; do
+            fetch_selection "$sel"
+            key=""
+            if (( SEL_SIZE > 0 )); then
+                digest="$(md5_upper "$WORK/content")"
+                key="$SEL_TYPE:$digest:$SEL_SIZE"
+            fi
+            [[ "${last[$sel]:-}" == "$key" ]] && continue
+            last[$sel]="$key"
+            (( SEL_SIZE > 0 )) || continue
+            if (( MAX_SELECTION_SIZE_BYTES > 0 && SEL_SIZE >= MAX_SELECTION_SIZE_BYTES )); then
+                continue
+            fi
+            append_entry
+        done
+        sleep "$POLL_INTERVAL"
+    done
+}
+
+cmd_print() {
+    ensure_daemon
+    init_history
+    jq -r '
+        def line:
+            if .type == "utf8" then (.text // "") | gsub("\r|\n"; "\u00a0")
+            else "image/" + .type + " " + .hash
+            end;
+        .[] | line
+    ' "$HISTORY_FILE"
+    local s
+    for s in "${STATIC_HISTORY[@]}"; do
+        jq -rn --arg s "$s" '$s | gsub("\r|\n"; "\u00a0")'
+    done
+}
+
+advertise() {
+    command -v xclip >/dev/null || die "xclip is required"
+    local line="$1" mime hash ext data_file
+    case "$line" in
+        image/png\ *|image/jpeg\ *|image/bmp\ *)
+            mime="${line%% *}"
+            hash="${line##* }"
+            ext=".${mime#image/}"
+            data_file="$IMAGE_CACHE_DIR/$hash$ext"
+            [[ -f "$data_file" ]] || die "image not found: $data_file"
+            ;;
+        *)
+            mime="UTF8_STRING"
+            data_file="$WORK/advertise"
+            jq -jrn --arg s "$line" '$s | gsub("\u00a0"; "\n")' > "$data_file"
+            ;;
+    esac
+    # xclip forks a background process to own the selection. Close stdout/stderr
+    # so rofi's script-mode pipe reaches EOF immediately instead of hanging.
+    xclip -selection clipboard -t "$mime" < "$data_file" >/dev/null 2>&1
+    xclip -selection primary   -t "$mime" < "$data_file" >/dev/null 2>&1
+}
+
+cmd_menu() {
+    command -v rofi >/dev/null || die "rofi is required"
+    ensure_daemon
+    exec rofi -modi "clipboard:$SELF print" -show clipboard \
+        -kb-cancel Escape -scroll-method 0 -theme "$ROFI_THEME"
+}
+
+HELP="clipboard -- X11 clipboard history manager (configuration inside this script)
+
+Running without arguments opens the rofi menu.
+
+Commands:
+  daemon         Poll selections and record history (started automatically)
+  menu           Open the rofi menu (alias for no arguments)
+  print          List history entries
+  print ENTRY    Restore an entry to the clipboard (used by rofi)
+  clear          Clear history
+  help           Show this message"
+
+main() {
+    [[ $# -gt 0 ]] || { cmd_menu; return 0; }
+    case "$1" in
+        help)   printf '%s\n' "$HELP" ;;
+        daemon) cmd_daemon ;;
+        menu)   cmd_menu ;;
+        print)
+            if [[ $# -eq 1 ]]; then
+                [[ -n "${DISPLAY:-}" ]] || die "X display not available. Please start Xorg before running clipboard"
+                cmd_print
+            elif [[ $# -eq 2 ]]; then
+                advertise "$2"
+            else
+                printf '%s\n' "$HELP"
+            fi
+            ;;
+        clear)
+            init_history
+            printf '[]\n' > "$HISTORY_FILE"
+            ;;
+        *) printf '%s\n' "$HELP" ;;
+    esac
+}
+
+main "$@"

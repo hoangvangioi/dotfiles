@@ -6,7 +6,7 @@ AUDIO_DIR="$HOME/Music"
 mkdir -p "$VIDEOS_DIR"
 mkdir -p "$AUDIO_DIR"
 
-PID_FILE="/tmp/recordingpid"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/recordingpid"
 
 DATE=$(date '+%d-%m-%Y-%H-%M-%S')
 
@@ -36,7 +36,7 @@ stop() {
 
 # Record full screen video
 video_full_screen() {
-    ffmpeg -y -f x11grab -framerate 60 -s "$(getdim)" -i "$DISPLAY" -r 24 -use_wallclock_as_timestamps 1 -f alsa -thread_queue_size 1024 -i default -c:v h264 -crf 0 -preset ultrafast -c:a aac "$VIDEOS_DIR/video-fullscreen-$DATE.mp4" &
+    ffmpeg -y -f x11grab -framerate 60 -s "$(getdim)" -i "$DISPLAY" -r 24 -use_wallclock_as_timestamps 1 -f pulse -thread_queue_size 1024 -i default -c:v libx264 -crf 0 -preset ultrafast -c:a aac "$VIDEOS_DIR/video-fullscreen-$DATE.mp4" &
     echo $! >"$PID_FILE"
     notify "Recording Started" "Full screen video recording started."
 }
@@ -50,14 +50,14 @@ video_selected_area() {
     y=$(echo "$slop" | cut -d ',' -f4)
     wh="${w}x${h}"
 
-    ffmpeg -y -f x11grab -video_size "$wh" -framerate 60 -i :0.0+"$x","$y" -pix_fmt yuv420p "$VIDEOS_DIR/video-area-$DATE.mp4" &
+    ffmpeg -y -f x11grab -video_size "$wh" -framerate 60 -i "$DISPLAY+$x,$y" -c:v libx264 -preset ultrafast -crf 0 -pix_fmt yuv420p "$VIDEOS_DIR/video-area-$DATE.mp4" &
     echo $! >"$PID_FILE"
     notify "Recording Started" "Selected area video recording started."
 }
 
 # Record audio from microphone
 audio_microphone() {
-    ffmpeg -f alsa -i default -c:a flac "$AUDIO_DIR/audio-microphone-$DATE.flac" &
+    ffmpeg -f pulse -i default -c:a flac "$AUDIO_DIR/audio-microphone-$DATE.flac" &
     echo $! >"$PID_FILE"
     notify "Recording Started" "Microphone audio recording started."
 }
@@ -83,14 +83,14 @@ video_selected_area_audio_microphone() {
     y=$(echo "$slop" | cut -d ',' -f4)
     wh="${w}x${h}"
 
-    ffmpeg -y -f x11grab -video_size "$wh" -framerate 60 -i :0.0+"$x","$y" -f alsa -i default -pix_fmt yuv420p "$VIDEOS_DIR/video-area-audio-$DATE.mp4" &
+    ffmpeg -y -f x11grab -video_size "$wh" -framerate 60 -i "$DISPLAY+$x,$y" -f pulse -i default -c:v libx264 -preset ultrafast -crf 0 -pix_fmt yuv420p "$VIDEOS_DIR/video-area-audio-$DATE.mp4" &
     echo $! >"$PID_FILE"
     notify "Recording Started" "Selected area video with microphone audio recording started."
 }
 
 # Record full screen video with audio from microphone
 video_full_screen_audio_microphone() {
-    ffmpeg -y -f x11grab -framerate 60 -s "$(getdim)" -i "$DISPLAY" -f alsa -i default -pix_fmt yuv420p "$VIDEOS_DIR/video-fullscreen-audio-$DATE.mp4" &
+    ffmpeg -y -f x11grab -framerate 60 -s "$(getdim)" -i "$DISPLAY" -f pulse -i default -c:v libx264 -preset ultrafast -crf 0 -pix_fmt yuv420p "$VIDEOS_DIR/video-fullscreen-audio-$DATE.mp4" &
     echo $! >"$PID_FILE"
     notify "Recording Started" "Full screen video with microphone audio recording started."
 }
@@ -108,7 +108,9 @@ get_options() {
 }
 
 main() {
-    choice=$(printf "%b" "$(get_options)" | rofi -i -theme ~/.config/rofi/themes/launcher.rasi -dmenu -no-show-icons -no-sidebar-mode -lines 4 -width 30 -p "  ")
+    options="$(get_options)"
+    choice="$(printf '%b' "$options" | rofi -dmenu \
+        -theme "$HOME/.config/rofi/themes/recorder.rasi" -p "Recorder")"
 
     case $choice in
     '󰕨  Stop Recording')
@@ -138,5 +140,4 @@ main() {
     esac
 }
 
-main &
-exit 0
+main
